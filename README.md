@@ -12,7 +12,7 @@ The status bar item follows the active tab of the editor area, so it also covers
 
 When no folder is open (for example, VS Code started without a folder), nothing is shown.
 
-![VS Code showing ~/foo/LICENSE, a file outside the workspace, with a tinted editor background, a ⚠ badge on its tab and in Open Editors, and "Outside Workspace" in the status bar](./img/window.png)
+![VS Code showing ~/foo/LICENSE, a file outside the workspace, with a tinted editor background, a ⚠ badge on its tab and in Open Editors, and "Outside Workspace" in the status bar](./img/window-7176cf8.png)
 
 In the screenshot above, the workspace folder is `workspace-external-file-indicator`, and two files named `LICENSE` are open: the workspace's own (the `./` tab, Apache License 2.0) and `~/foo/LICENSE` from another project (GNU GPL v3), which is easy to mistake for the former. Because `~/foo/LICENSE` is outside the workspace, the editor background is tinted, a `⚠` badge follows its name in the tab and in the Open Editors view, and "Outside Workspace" appears in the status bar. The workspace's own `LICENSE` has no badge.
 
