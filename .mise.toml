@@ -10,6 +10,7 @@ idiomatic_version_file_enable_tools = [
 ]
 
 [env]
+# [Workspace External File Indicator - Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=ayutaya.workspace-external-file-indicator)
 VSCE_PUBLISHER = "ayutaya"
 VSCE_NAME = "workspace-external-file-indicator"
 VSCE_ID = "$VSCE_PUBLISHER.$VSCE_NAME"
