@@ -33,7 +33,11 @@ In `internalFolders` and `externalFolders`, `${userHome}` and a leading `~` are 
 "workspaceExternalFileIndicator.internalFolders": [
   "/tmp/",
   "/private/tmp/",
-  "${userHome}/Library/Application Support/"
+  "/var/folders/",
+  "/private/var/folders/",
+  "~/Library/Application Support/",
+  "${userHome}/AppData/Local/Temp/",
+  "${userHome}/AppData/Roaming/"
 ],
 "workspaceExternalFileIndicator.externalFolders": [
   "./dist/",
