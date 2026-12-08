@@ -16,6 +16,10 @@ When no folder is open (for example, VS Code started without a folder), nothing 
 
 In the screenshot above, the workspace folder is `workspace-external-file-indicator`, and two files named `LICENSE` are open: the workspace's own (the `./` tab, Apache License 2.0) and `~/foo/LICENSE` from another project (GNU GPL v3), which is easy to mistake for the former. Because `~/foo/LICENSE` is outside the workspace, the editor background is tinted, a `⚠` badge follows its name in the tab and in the Open Editors view, and "Outside Workspace" appears in the status bar. The workspace's own `LICENSE` has no badge.
 
+## Installation
+
+Install [Workspace External File Indicator](https://marketplace.visualstudio.com/items?itemName=ayutaya.workspace-external-file-indicator) from the Visual Studio Marketplace, or search for "Workspace External File Indicator" in the Extensions view.
+
 ## Settings
 
 - `workspaceExternalFileIndicator.statusBarWarning.enabled` (default: `true`)\
