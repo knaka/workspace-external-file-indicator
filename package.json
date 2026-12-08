@@ -2,7 +2,7 @@
   "name": "workspace-external-file-indicator",
   "publisher": "ayutaya",
   "displayName": "Workspace External File Indicator",
-  "description": "Warn in the status bar when the active file is outside the current workspace.",
+  "description": "Mark files outside the current workspace in the status bar, editor background and tabs.",
   "version": "0.0.1",
   "repository": "https://github.com/knaka/workspace-external-file-indicator",
   "engines": {
@@ -72,16 +72,47 @@
           "scope": "window",
           "description": "Show a warning item in the status bar while the active file is outside the current workspace."
         },
-        "workspaceExternalFileIndicator.overviewRulerColor": {
-          "type": [
-            "string",
-            "null"
-          ],
-          "default": null,
+        "workspaceExternalFileIndicator.badge.enabled": {
+          "type": "boolean",
+          "default": true,
           "scope": "window",
-          "description": "Color the whole overview ruler of editors that show a file outside the current workspace with this CSS color (e.g. \"#ff000080\"). null disables it."
+          "description": "Add a ⚠ badge to files outside the current workspace wherever file names are shown, such as editor tabs and the Open Editors view. Unlike the other indicators, the badge is shown even while the tab is not active."
+        },
+        "workspaceExternalFileIndicator.overviewRuler.enabled": {
+          "type": "boolean",
+          "default": false,
+          "scope": "window",
+          "description": "Color the whole overview ruler of editors that show a file outside the current workspace. The color is the theme color workspaceExternalFileIndicator.overviewRuler, which can be changed with workbench.colorCustomizations."
+        },
+        "workspaceExternalFileIndicator.background.enabled": {
+          "type": "boolean",
+          "default": true,
+          "scope": "window",
+          "description": "Color the background of every line (to the line end) of editors that show a file outside the current workspace. Since this background would hide the selection, lines that hold a selection are left uncolored. The color is the theme color workspaceExternalFileIndicator.background, which can be changed with workbench.colorCustomizations."
         }
       }
-    }
+    },
+    "colors": [
+      {
+        "id": "workspaceExternalFileIndicator.overviewRuler",
+        "description": "Overview ruler color of editors that show a file outside the current workspace.",
+        "defaults": {
+          "dark": "editorOverviewRuler.warningForeground",
+          "light": "editorOverviewRuler.warningForeground",
+          "highContrast": "editorOverviewRuler.warningForeground",
+          "highContrastLight": "editorOverviewRuler.warningForeground"
+        }
+      },
+      {
+        "id": "workspaceExternalFileIndicator.background",
+        "description": "Line background color of editors that show a file outside the current workspace. Use a translucent color so that text and other highlights stay visible.",
+        "defaults": {
+          "dark": "#cca70029",
+          "light": "#cca7003d",
+          "highContrast": "#00000000",
+          "highContrastLight": "#00000000"
+        }
+      }
+    ]
   }
 }

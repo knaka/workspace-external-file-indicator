@@ -72,27 +72,56 @@ class StatusBarWarning implements vscode.Disposable {
   }
 }
 
-// Colors the whole overview ruler of every visible text editor that shows an
-// external file. Disabled while the color setting is null.
-class OverviewRulerHighlight implements vscode.Disposable {
-  private decorationType: vscode.TextEditorDecorationType | undefined;
-  private color: string | undefined;
-
-  // Re-reads the color setting and redecorates all visible editors.
-  updateAll(): void {
-    const color = getConfig().get<string | null>('overviewRulerColor') || undefined;
-    if (color !== this.color) {
-      // Disposing a decoration type also removes it from every editor.
-      this.decorationType?.dispose();
-      this.decorationType = color
-        ? vscode.window.createTextEditorDecorationType({
-          overviewRulerColor: color,
-          overviewRulerLane: vscode.OverviewRulerLane.Full,
-          isWholeLine: true,
-        })
-        : undefined;
-      this.color = color;
+// Returns whole-line ranges covering every line of `editor` that holds no
+// part of a non-empty selection.
+//
+// A whole-line background decoration is painted over the selection, hiding it,
+// and the API cannot change that order. So the lines that hold a selection are
+// left out of the background instead.
+function getUnselectedLineRanges(editor: vscode.TextEditor): vscode.Range[] {
+  const selectedLines: Array<[number, number]> = [];
+  for (const selection of editor.selections) {
+    if (selection.isEmpty) {
+      continue;
     }
+    const { start, end } = selection;
+    // A selection that ends at the start of a line does not cover that line.
+    const endLine = end.character === 0 && end.line > start.line ? end.line - 1 : end.line;
+    selectedLines.push([start.line, endLine]);
+  }
+  selectedLines.sort((a, b) => a[0] - b[0]);
+  const ranges: vscode.Range[] = [];
+  let nextLine = 0;
+  for (const [startLine, endLine] of selectedLines) {
+    if (startLine > nextLine) {
+      ranges.push(new vscode.Range(nextLine, 0, startLine - 1, 0));
+    }
+    nextLine = Math.max(nextLine, endLine + 1);
+  }
+  const lastLine = editor.document.lineCount - 1;
+  if (nextLine <= lastLine) {
+    ranges.push(new vscode.Range(nextLine, 0, lastLine, 0));
+  }
+  return ranges;
+}
+
+// Highlights every visible text editor that shows an external file: colors the
+// whole overview ruler and/or the background of every line (to the line end).
+// The colors are theme colors contributed in package.json, so that they suit
+// both dark and light themes and can be customized per theme.
+class EditorHighlight implements vscode.Disposable {
+  private readonly overviewRulerType = vscode.window.createTextEditorDecorationType({
+    overviewRulerColor: new vscode.ThemeColor('workspaceExternalFileIndicator.overviewRuler'),
+    overviewRulerLane: vscode.OverviewRulerLane.Full,
+    isWholeLine: true,
+  });
+  private readonly backgroundType = vscode.window.createTextEditorDecorationType({
+    backgroundColor: new vscode.ThemeColor('workspaceExternalFileIndicator.background'),
+    isWholeLine: true,
+  });
+
+  // Redecorates all visible editors, e.g. after the settings changed.
+  updateAll(): void {
     for (const editor of vscode.window.visibleTextEditors) {
       this.updateEditor(editor);
     }
@@ -107,39 +136,84 @@ class OverviewRulerHighlight implements vscode.Disposable {
     }
   }
 
-  private updateEditor(editor: vscode.TextEditor): void {
-    if (!this.decorationType) {
-      return;
+  // Redecorates the background of `editor` after its selections changed.
+  updateSelection(editor: vscode.TextEditor): void {
+    if (getConfig().get<boolean>('background.enabled', true) && isOutsideWorkspace(editor.document.uri)) {
+      editor.setDecorations(this.backgroundType, getUnselectedLineRanges(editor));
     }
+  }
+
+  private updateEditor(editor: vscode.TextEditor): void {
+    const config = getConfig();
     const { document } = editor;
-    const ranges = isOutsideWorkspace(document.uri)
-      ? [new vscode.Range(0, 0, document.lineCount - 1, 0)]
-      : [];
-    editor.setDecorations(this.decorationType, ranges);
+    const outside = isOutsideWorkspace(document.uri);
+    editor.setDecorations(
+      this.overviewRulerType,
+      outside && config.get<boolean>('overviewRuler.enabled', false)
+        ? [new vscode.Range(0, 0, document.lineCount - 1, 0)]
+        : [],
+    );
+    editor.setDecorations(
+      this.backgroundType,
+      outside && config.get<boolean>('background.enabled', true) ? getUnselectedLineRanges(editor) : [],
+    );
   }
 
   dispose(): void {
-    this.decorationType?.dispose();
+    this.overviewRulerType.dispose();
+    this.backgroundType.dispose();
+  }
+}
+
+// Adds a badge to external files wherever VS Code shows file names, such as
+// tabs and the Open Editors view. Unlike the other indicators, the badge stays
+// visible while the tab is inactive, so it is kept to a badge without a color.
+class FileBadge implements vscode.FileDecorationProvider, vscode.Disposable {
+  private readonly changeEmitter = new vscode.EventEmitter<undefined>();
+  readonly onDidChangeFileDecorations = this.changeEmitter.event;
+
+  provideFileDecoration(uri: vscode.Uri): vscode.FileDecoration | undefined {
+    if (!getConfig().get<boolean>('badge.enabled', true) || !isOutsideWorkspace(uri)) {
+      return undefined;
+    }
+    return new vscode.FileDecoration('⚠', 'Outside the current workspace');
+  }
+
+  // Asks VS Code to query the decorations of all files again.
+  updateAll(): void {
+    this.changeEmitter.fire(undefined);
+  }
+
+  dispose(): void {
+    this.changeEmitter.dispose();
   }
 }
 
 export function activate(context: vscode.ExtensionContext): void {
   const statusBarWarning = new StatusBarWarning();
-  const overviewRulerHighlight = new OverviewRulerHighlight();
-  context.subscriptions.push(statusBarWarning, overviewRulerHighlight);
+  const editorHighlight = new EditorHighlight();
+  const fileBadge = new FileBadge();
+  context.subscriptions.push(
+    statusBarWarning,
+    editorHighlight,
+    fileBadge,
+    vscode.window.registerFileDecorationProvider(fileBadge),
+  );
 
   const updateAll = (): void => {
     statusBarWarning.update();
-    overviewRulerHighlight.updateAll();
+    editorHighlight.updateAll();
+    fileBadge.updateAll();
   };
 
   context.subscriptions.push(
     vscode.window.tabGroups.onDidChangeTabGroups(() => statusBarWarning.update()),
     vscode.window.tabGroups.onDidChangeTabs(() => statusBarWarning.update()),
-    vscode.window.onDidChangeVisibleTextEditors(() => overviewRulerHighlight.updateAll()),
+    vscode.window.onDidChangeVisibleTextEditors(() => editorHighlight.updateAll()),
+    vscode.window.onDidChangeTextEditorSelection((event) => editorHighlight.updateSelection(event.textEditor)),
     vscode.workspace.onDidChangeTextDocument((event) => {
       if (event.contentChanges.length > 0) {
-        overviewRulerHighlight.updateDocument(event.document);
+        editorHighlight.updateDocument(event.document);
       }
     }),
     vscode.workspace.onDidChangeWorkspaceFolders(updateAll),
