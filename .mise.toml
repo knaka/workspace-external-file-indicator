@@ -10,9 +10,9 @@ idiomatic_version_file_enable_tools = [
 ]
 
 [env]
-VSCE_VENDOR = "ayutaya"
+VSCE_PUBLISHER = "ayutaya"
 VSCE_NAME = "workspace-external-file-indicator"
-
+VSCE_ID = "$VSCE_PUBLISHER.$VSCE_NAME"
 _.path = [
   "{{ config_root }}/node_modules/.bin",
 ]

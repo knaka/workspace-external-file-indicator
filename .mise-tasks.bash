@@ -13,8 +13,8 @@ task_init() {
 
 # Uninstall extension.
 task_uninstall() {
-  code --uninstall-extension "$VSCE_PUBLISHER.$VSCE_NAME" || :
-  rm -fr "$HOME/.vscode/extensions/$VSCE_PUBLISHER.$VSCE_NAME"-*
+  code --uninstall-extension "$VSCE_ID" || :
+  rm -fr "$HOME/.vscode/extensions/$VSCE_ID"-*
 }
 
 # Package the extension into a VSIX and install it into the local VS Code, replacing any installed copy.
@@ -38,6 +38,11 @@ task_whoami() {
 # Publish the extension to the Visual Studio Marketplace.
 task_publish() {
   vsce publish
+}
+
+# List the versions of the extension released on the Visual Studio Marketplace.
+task_list() {
+  vsce show "$VSCE_ID"
 }
 
 # Bump the patch version (x.y.Z) in package.json and package-lock.json, without committing or tagging.
