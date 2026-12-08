@@ -14,12 +14,14 @@ When no folder is open (for example, VS Code started without a folder), nothing 
 
 ## Settings
 
-| Setting | Default | Description |
-| --- | --- | --- |
-| `workspaceExternalFileIndicator.statusBarWarning.enabled` | `true` | Show the warning item in the status bar. |
-| `workspaceExternalFileIndicator.background.enabled` | `true` | Color the background of every line (to the line end) of editors that show an external file. Since this background would hide the selection, lines that hold a selection are left uncolored. |
-| `workspaceExternalFileIndicator.badge.enabled` | `true` | Add a `⚠` badge to external files wherever file names are shown, such as editor tabs and the Open Editors view. Unlike the other indicators, the badge is shown even while the tab is not active. |
-| `workspaceExternalFileIndicator.overviewRuler.enabled` | `false` | Color the whole overview ruler (the strip beside the scroll bar) of editors that show an external file. |
+- `workspaceExternalFileIndicator.statusBarWarning.enabled` (default: `true`)\
+  Show the warning item in the status bar.
+- `workspaceExternalFileIndicator.background.enabled` (default: `true`)\
+  Color the background of every line (to the line end) of editors that show an external file. Since this background would hide the selection, lines that hold a selection are left uncolored.
+- `workspaceExternalFileIndicator.badge.enabled` (default: `true`)\
+  Add a `⚠` badge to external files wherever file names are shown, such as editor tabs and the Open Editors view. Unlike the other indicators, the badge is shown even while the tab is not active.
+- `workspaceExternalFileIndicator.overviewRuler.enabled` (default: `false`)\
+  Color the whole overview ruler (the strip beside the scroll bar) of editors that show an external file.
 
 ## Colors
 
@@ -34,7 +36,7 @@ The colors are theme colors, with defaults for dark and light themes. To change 
 }
 ```
 
-| Color | Default | Description |
-| --- | --- | --- |
-| `workspaceExternalFileIndicator.overviewRuler` | `editorOverviewRuler.warningForeground` | Overview ruler color. |
-| `workspaceExternalFileIndicator.background` | `#cca70029` (dark), `#cca7003d` (light), `#00000000` (high contrast: transparent, i.e. off) | Line background color. Use a translucent color so that text and other highlights stay visible. |
+- `workspaceExternalFileIndicator.background` (default: `#cca70029` for dark themes, `#cca7003d` for light themes, `#00000000` (transparent, i.e. off) for high contrast themes)\
+  Line background color. Use a translucent color so that text and other highlights stay visible.
+- `workspaceExternalFileIndicator.overviewRuler` (default: `editorOverviewRuler.warningForeground`)\
+  Overview ruler color.
