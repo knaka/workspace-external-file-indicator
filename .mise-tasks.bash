@@ -5,29 +5,29 @@ pushd "${BASH_SOURCE[0]%[/\\]*}" &>/dev/null || pushd . >/dev/null
 . ./.lib/utils.sh
 popd >/dev/null || exit
 
-# Compile the TypeScript sources of the extension.
-task_build() {
-  npm run compile  
-}
-
-# Package the extension into a VSIX and install it into the local VS Code, replacing any installed copy.
-task_install() {
-  mkdir -p "$PROJECT_DIR"/.build
-  vsce package --out="$PROJECT_DIR"/.build/temp.vsix
-  code --uninstall-extension "$VENDOR.$EXT_NAME" || :
-  rm -fr "$HOME/.vscode/extensions/$VENDOR.$EXT_NAME"-*
-  code --install-extension "$PROJECT_DIR"/.build/temp.vsix
-}
-
 # Scaffold a VS Code extension project in the current directory with the Yeoman generator.
 task_init() {
   # Your First Extension | Visual Studio Code Extension API https://code.visualstudio.com/api/get-started/your-first-extension
   npx --package=yo --package=generator-code -- yo code .
 }
 
+# Uninstall extension.
+task_uninstall() {
+  code --uninstall-extension "$VSCE_PUBLISHER.$VSCE_NAME" || :
+  rm -fr "$HOME/.vscode/extensions/$VSCE_PUBLISHER.$VSCE_NAME"-*
+}
+
+# Package the extension into a VSIX and install it into the local VS Code, replacing any installed copy.
+task_install() {
+  mkdir -p "$PROJECT_DIR"/.build
+  vsce package --out="$PROJECT_DIR"/.build/temp.vsix
+  task_uninstall
+  code --install-extension "$PROJECT_DIR"/.build/temp.vsix
+}
+
 # Log in to the Visual Studio Marketplace.
 task_login() {
-  vsce login "$VENDOR"
+  vsce login "$VSCE_PUBLISHER"
 }
 
 # List the Marketplace publishers that vsce is logged in as.
