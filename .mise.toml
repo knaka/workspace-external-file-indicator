@@ -1,0 +1,37 @@
+include = [
+  # Merged by hand below, since `[settings]` and `[deps.*]` cannot be included through `include`, as of Mise 2026.12.1.
+  # "git::https://github.com/knaka/src.git//js/.mise/conf.d/node.toml?ref=v0.9.5",
+]
+
+[settings]
+experimental = true
+idiomatic_version_file_enable_tools = [
+  'node',
+]
+
+[env]
+VENDOR = "ayutaya"
+EXT_NAME = "workspace-external-file-indicator"
+
+_.path = [
+  "{{ config_root }}/node_modules/.bin",
+]
+
+[deps.npm]
+auto = true
+
+[tools]
+git-cliff ='2.14.2'
+jq = "1.8.2"
+
+[tasks."bootstrap:generate"]
+file = "https://raw.githubusercontent.com/knaka/src/v0.9.3/.mise/tasks/bootstrap/generate.sh"
+
+[tasks."funcs:bind"]
+file = "https://raw.githubusercontent.com/knaka/src/v0.9.8/.mise/tasks/funcs/bind.sh"
+
+[task_config]
+includes = [
+  "zip::https://github.com/knaka/src/releases/download/v0.9.5/mise-tasks-skills-bash.zip",
+  "zip::https://github.com/knaka/src/releases/download/v0.9.6/mise-tasks-shpp-bash.zip",
+]
