@@ -3,7 +3,7 @@
   "publisher": "ayutaya",
   "displayName": "Workspace External File Indicator",
   "description": "Mark files outside the current workspace in the status bar, editor background and tabs.",
-  "version": "0.0.1",
+  "version": "0.9.1",
   "repository": {
     "type": "git",
     "url": "https://github.com/knaka/workspace-external-file-indicator"
