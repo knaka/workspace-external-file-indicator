@@ -8,7 +8,7 @@ Marks files that are outside the current workspace folders, so that you don't ed
 
 The overview ruler can also be colored. Each indicator can be turned on or off in the settings below.
 
-The status bar item follows the active tab of the editor area, so it also covers image previews, custom editors, notebooks and diff editors (the modified side). Only files on disk are checked; untitled buffers, Git revisions and other virtual documents are never treated as outside the workspace.
+The status bar item follows the active tab of the editor area, so it also covers image previews, custom editors, notebooks and diff editors (the modified side). Only files on disk are checked, including user settings files such as `settings.json` opened from VS Code; untitled buffers, Git revisions and other virtual documents are never treated as outside the workspace.
 
 When no folder is open (for example, VS Code started without a folder), nothing is shown.
 
@@ -22,6 +22,24 @@ When no folder is open (for example, VS Code started without a folder), nothing 
   Add a `⚠` badge to external files wherever file names are shown, such as editor tabs and the Open Editors view. Unlike the other indicators, the badge is shown even while the tab is not active.
 - `workspaceExternalFileIndicator.overviewRuler.enabled` (default: `false`)\
   Color the whole overview ruler (the strip beside the scroll bar) of editors that show an external file.
+- `workspaceExternalFileIndicator.internalFolders` (default: `[]`)\
+  Folders whose files are treated as inside the workspace, i.e. not marked, although they are outside the workspace folders.
+- `workspaceExternalFileIndicator.externalFolders` (default: `[]`)\
+  Folders whose files are treated as outside the workspace, i.e. marked, although they are in a workspace folder.
+
+In `internalFolders` and `externalFolders`, `${userHome}` and a leading `~` are expanded to the home directory, and a relative path is resolved against each workspace folder. When folders are nested, the innermost one that holds the file decides. For example:
+
+```jsonc
+"workspaceExternalFileIndicator.internalFolders": [
+  "/tmp/",
+  "/private/tmp/",
+  "${userHome}/Library/Application Support/"
+],
+"workspaceExternalFileIndicator.externalFolders": [
+  "./dist/",
+  "./.build/"
+]
+```
 
 ## Colors
 

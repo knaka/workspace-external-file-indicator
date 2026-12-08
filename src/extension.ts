@@ -1,4 +1,6 @@
 import * as vscode from 'vscode';
+import * as os from 'os';
+import * as path from 'path';
 
 const extensionName = 'Workspace External File Indicator';
 const configSection = 'workspaceExternalFileIndicator';
@@ -22,18 +24,85 @@ function getActiveTabUri(): vscode.Uri | undefined {
   return undefined;
 }
 
-// Only real files on disk are considered; untitled buffers, git revisions,
-// settings editors and the like are never "outside" the workspace.
+// Schemes of URIs that point to files on disk.
+const fileSchemes = new Set(['file', 'vscode-remote', 'vscode-userdata']);
+
+// File systems on these platforms are usually case-insensitive.
+const caseInsensitive = process.platform === 'darwin' || process.platform === 'win32';
+
+// Normalizes `dir` for prefix matching: with a trailing separator, so that
+// "/foo/bar/" does not match "/foo/barbaz", and lowercased where paths are
+// case-insensitive.
+function normalizeDir(dir: string): string {
+  let normalized = path.normalize(dir);
+  if (!normalized.endsWith(path.sep)) {
+    normalized += path.sep;
+  }
+  return caseInsensitive ? normalized.toLowerCase() : normalized;
+}
+
+// Resolves the folders of the `internalFolders` or `externalFolders` setting
+// into normalized absolute paths. `${userHome}` and a leading `~` are expanded
+// to the home directory. A relative path is resolved against every workspace
+// folder.
+function resolveFolders(folders: string[]): string[] {
+  const resolved: string[] = [];
+  for (const folder of folders) {
+    let dir = folder.replace(/\$\{userHome\}/g, os.homedir());
+    if (dir === '~' || dir.startsWith('~/')) {
+      dir = os.homedir() + dir.slice(1);
+    }
+    if (path.isAbsolute(dir)) {
+      resolved.push(normalizeDir(dir));
+      continue;
+    }
+    for (const workspaceFolder of vscode.workspace.workspaceFolders ?? []) {
+      resolved.push(normalizeDir(path.join(workspaceFolder.uri.fsPath, dir)));
+    }
+  }
+  return resolved;
+}
+
+// Only real files on disk are considered; untitled buffers, git revisions
+// and the like are never "outside" the workspace. "vscode-userdata" is the
+// scheme of user data files such as settings.json opened from VS Code; their
+// path is the real path on disk.
 // When no folder is open, there is no workspace for a file to be outside of,
 // so nothing is reported.
+//
+// A file is inside if it is in a workspace folder or in one of the
+// `internalFolders`, and outside if it is in one of the `externalFolders` or
+// in none of them. When these folders are nested, the innermost one that holds
+// the file decides; e.g. "./dist/" in `externalFolders` makes the files in it
+// outside, although they are also in a workspace folder.
 function isOutsideWorkspace(uri: vscode.Uri): boolean {
-  if (!vscode.workspace.workspaceFolders?.length) {
+  const workspaceFolders = vscode.workspace.workspaceFolders;
+  if (!workspaceFolders?.length) {
     return false;
   }
-  if (uri.scheme !== 'file' && uri.scheme !== 'vscode-remote') {
+  if (!fileSchemes.has(uri.scheme)) {
     return false;
   }
-  return vscode.workspace.getWorkspaceFolder(uri) === undefined;
+  const config = getConfig();
+  let filePath = path.normalize(uri.fsPath);
+  if (caseInsensitive) {
+    filePath = filePath.toLowerCase();
+  }
+  let matchedLength = -1;
+  let outside = true;
+  const match = (dirs: string[], external: boolean): void => {
+    for (const dir of dirs) {
+      // On a tie, an external folder wins.
+      if (filePath.startsWith(dir) && (dir.length > matchedLength || (dir.length === matchedLength && external))) {
+        matchedLength = dir.length;
+        outside = external;
+      }
+    }
+  };
+  match(workspaceFolders.map((folder) => normalizeDir(folder.uri.fsPath)), false);
+  match(resolveFolders(config.get<string[]>('internalFolders', [])), false);
+  match(resolveFolders(config.get<string[]>('externalFolders', [])), true);
+  return outside;
 }
 
 function getConfig(): vscode.WorkspaceConfiguration {

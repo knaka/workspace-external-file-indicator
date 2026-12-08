@@ -89,6 +89,24 @@
           "default": true,
           "scope": "window",
           "description": "Color the background of every line (to the line end) of editors that show a file outside the current workspace. Since this background would hide the selection, lines that hold a selection are left uncolored. The color is the theme color workspaceExternalFileIndicator.background, which can be changed with workbench.colorCustomizations."
+        },
+        "workspaceExternalFileIndicator.internalFolders": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [],
+          "scope": "window",
+          "description": "Folders whose files are treated as inside the workspace, i.e. not marked, although they are outside the workspace folders. \"${userHome}\" and a leading \"~\" are expanded to the home directory. A relative path is resolved against each workspace folder. When folders are nested, the innermost one decides."
+        },
+        "workspaceExternalFileIndicator.externalFolders": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [],
+          "scope": "window",
+          "description": "Folders whose files are treated as outside the workspace, i.e. marked, although they are in a workspace folder, e.g. \"./dist/\". \"${userHome}\" and a leading \"~\" are expanded to the home directory. A relative path is resolved against each workspace folder. When folders are nested, the innermost one decides."
         }
       }
     },
