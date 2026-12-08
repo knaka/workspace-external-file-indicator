@@ -61,5 +61,27 @@
       "name": "npm",
       "onFail": "error"
     }
+  },
+  "contributes": {
+    "configuration": {
+      "title": "Workspace External File Indicator",
+      "properties": {
+        "workspaceExternalFileIndicator.statusBarWarning.enabled": {
+          "type": "boolean",
+          "default": true,
+          "scope": "window",
+          "description": "Show a warning item in the status bar while the active file is outside the current workspace."
+        },
+        "workspaceExternalFileIndicator.overviewRulerColor": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null,
+          "scope": "window",
+          "description": "Color the whole overview ruler of editors that show a file outside the current workspace with this CSS color (e.g. \"#ff000080\"). null disables it."
+        }
+      }
+    }
   }
 }
